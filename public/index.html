@@ -478,7 +478,7 @@ const phone=(()=>{
   const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" width="${w}" height="${h}"><defs>${defs}</defs>${art}</svg>`;
   return new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=no;im.src=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'}))});
  }
- function openCamera(kind){back=scr;ph={kind,fish:kind==='marlin'?{f:'Legendary blue marlin',lb:812,i:0}:cur,x:.5,y:.6,s:kind==='marlin'?.9:.62,flip:false,img:null,fimg:null,saved:false};cam.value='';cam.click()}
+ function openCamera(kind){back=scr;ph={kind,fish:kind==='marlin'?{f:'Legendary blue marlin',lb:812,i:0}:cur,x:.5,y:kind==='marlin'?.5:.6,s:kind==='marlin'?.9:.62,flip:false,pose:kind==='marlin'?'tail':'swim',img:null,fimg:null,saved:false};cam.value='';cam.click()}
  cam.addEventListener('change',async()=>{const f=cam.files&&cam.files[0];if(!f||!ph)return;
   try{const url=URL.createObjectURL(f);ph.img=await new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=no;im.src=url});
    ph.fimg=await fishImage(ph.kind,ph.fish.i|0);try{await document.fonts.load('700 90px Oswald')}catch(e){}
@@ -489,7 +489,15 @@ const phone=(()=>{
   let g=x.createLinearGradient(0,H*.62,0,H);g.addColorStop(0,'rgba(6,22,36,0)');g.addColorStop(1,'rgba(6,22,36,.92)');x.fillStyle=g;x.fillRect(0,H*.6,W,H*.4);
   g=x.createLinearGradient(0,0,0,220);g.addColorStop(0,'rgba(6,22,36,.7)');g.addColorStop(1,'rgba(6,22,36,0)');x.fillStyle=g;x.fillRect(0,0,W,220);
   const fw=ph.s*W,fh=fw*ph.fimg.naturalHeight/ph.fimg.naturalWidth;
-  x.save();x.translate(ph.x*W,ph.y*H);if(ph.flip)x.scale(-1,1);x.shadowColor='rgba(0,0,0,.45)';x.shadowBlur=30;x.shadowOffsetY=12;x.drawImage(ph.fimg,-fw/2,-fh/2,fw,fh);x.restore();
+  const ang=ph.pose==='mouth'?Math.PI/2:ph.pose==='tail'?-Math.PI/2:0,cx=ph.x*W,cy=ph.y*H;
+  if(ang){// fishing line from the top of the photo to the hook point (mouth or tail)
+   const mk=ph.kind==='marlin',fx=ph.pose==='mouth'?(mk?.02:.03):(mk?.985:.96),fy=mk?.65:.5;
+   let lx=(fx-.5)*fw,ly=(fy-.5)*fh;if(ph.flip)lx=-lx;
+   const hx=cx+lx*Math.cos(ang)-ly*Math.sin(ang),hy=cy+lx*Math.sin(ang)+ly*Math.cos(ang);
+   x.save();x.strokeStyle='rgba(244,239,230,.9)';x.lineWidth=4;x.beginPath();x.moveTo(hx,0);x.lineTo(hx,hy-14);x.stroke();
+   x.strokeStyle='#cfd5da';x.lineWidth=6;x.lineCap='round';x.beginPath();x.arc(hx,hy-4,10,-Math.PI/2,Math.PI*.8);x.stroke();
+   x.fillStyle='#E0A83A';x.beginPath();x.arc(hx,hy-26,7,0,Math.PI*2);x.fill();x.restore()}
+  x.save();x.translate(cx,cy);x.rotate(ang);if(ph.flip)x.scale(-1,1);x.shadowColor='rgba(0,0,0,.45)';x.shadowBlur=30;x.shadowOffsetX=ang?(ang>0?12:-12):0;x.shadowOffsetY=ang?0:12;x.drawImage(ph.fimg,-fw/2,-fh/2,fw,fh);x.restore();
   x.strokeStyle='#E0A83A';x.lineWidth=14;x.strokeRect(22,22,W-44,H-44);
   x.fillStyle='#F4EFE6';x.font='600 46px Oswald, Arial, sans-serif';x.textBaseline='alphabetic';x.fillText('DEEP SEA DERBY',64,108);
   x.fillStyle='#E0A83A';x.font='700 30px "Public Sans", Arial, sans-serif';x.fillText('FLEETWIDE 50/50',66,150);
@@ -506,6 +514,7 @@ const phone=(()=>{
   </div>
   <div style="width:calc(100% - 40px);max-width:360px;margin:12px auto 0;display:flex;flex-direction:column;gap:10px;flex:none;padding-bottom:20px">
    <label style="display:flex;align-items:center;gap:12px;font-size:14px;color:var(--mist)">Size<input id="psz" type="range" min="25" max="120" value="${Math.round(ph.s*100)}" style="flex:1;accent-color:#E0A83A;height:32px"></label>
+   <div><p class="sub" style="margin-bottom:6px">Pose</p><div class="seg" id="pose" style="grid-template-columns:repeat(3,1fr)">${[['swim','Swimming'],['mouth','By the mouth'],['tail','By the tail']].map(([k,l])=>`<button data-pose="${k}" aria-pressed="${ph.pose===k}">${l}</button>`).join('')}</div></div>
    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><button class="ghost" id="pflip" style="height:46px;font-size:17px">Flip</button><button class="ghost" id="pretake" style="height:46px;font-size:17px">Retake</button></div>
    <button class="cta" id="psave">Save or share photo</button>
    <div id="psendbox" hidden><button class="ghost" id="psend" style="width:100%">Send to the lounge screen</button>
@@ -529,6 +538,7 @@ const phone=(()=>{
   const end=()=>{drag=null;c.style.cursor='grab'};c.addEventListener('pointerup',end);c.addEventListener('pointercancel',end);
   $('psz').oninput=e=>{ph.s=e.target.value/100;compose(c)};
   $('pflip').onclick=()=>{ph.flip=!ph.flip;compose(c)};
+  $('pose').querySelectorAll('[data-pose]').forEach(b=>b.onclick=()=>{ph.pose=b.dataset.pose;$('pose').querySelectorAll('[data-pose]').forEach(x=>x.setAttribute('aria-pressed',x===b));if(ph.pose!=='swim'&&ph.y>.55)ph.y=.5;compose(c);if(typeof prep==='function')prep()});
   $('pretake').onclick=()=>{cam.value='';cam.click()};
   $('pdone').onclick=()=>{scr=back==='landed'?'landed':back==='home'?'home':'catch';ph=null;render()};
   // keep a ready-made file so Share can open within the tap
