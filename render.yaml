@@ -1,0 +1,16 @@
+# Render Blueprint: New > Blueprint in the Render dashboard, then pick this repository.
+services:
+  - type: web
+    name: deep-sea-derby
+    runtime: node
+    plan: free
+    region: oregon
+    # dist/server.js is prebuilt and committed (ws is bundled in), so nothing installs on Render.
+    buildCommand: node --version
+    startCommand: node dist/server.js
+    healthCheckPath: /health
+    envVars:
+      - key: ACCESS_CODE   # code guests type to join; leave empty for an open demo
+        sync: false
+      - key: HOST_CODE     # code for the presenter controls on the lounge screen
+        sync: false

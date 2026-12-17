@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Deep Sea Derby demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Public+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--navy:#0E2233;--deep:#061624;--sea:#14608A;--wave:#1B78A8;--sand:#F4EFE6;--gold:#E0A83A;--mist:#BFD3DF;--dim:#8FA8BC;--card:#16324A;--edge:#2C4C68;--red:#E8643C}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--deep);color:var(--sand);font:16px/1.5 'Public Sans',Arial,sans-serif;overflow-x:clip}
+.o{font-family:Oswald,Arial,sans-serif;font-weight:600;line-height:1.05;margin:0}
+p{margin:0}
+button{font:inherit;cursor:pointer;border:0;color:inherit;background:none;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:3px solid var(--sand);outline-offset:3px}
+button:disabled{opacity:.45;cursor:default}
+.k{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);font-weight:700}
+.sub{font-size:14px;color:var(--mist)}
+.fine{font-size:13px;color:var(--dim);text-align:center;line-height:1.4}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.gate{position:fixed;inset:0;z-index:30;background:#061624f2;display:flex;align-items:center;justify-content:center;padding:20px}
+.gate form{width:100%;max-width:360px;display:flex;flex-direction:column;gap:10px;text-align:center}
+.gate input{height:56px;border-radius:14px;border:2px solid var(--gold);background:var(--card);color:var(--sand);font:600 26px Oswald,Arial,sans-serif;text-align:center;letter-spacing:.1em}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
+</head>
+<body>
+<style>
+#phone{max-width:430px;margin:0 auto;height:100dvh;background:var(--navy);position:relative;overflow:hidden;display:flex;flex-direction:column}
+body.framed{background:radial-gradient(circle at 50% 30%,#1a3550,#04101b 70%);display:flex;align-items:center;justify-content:center;min-height:100vh;padding:24px 0}
+body.framed #phone{width:390px;height:844px;border-radius:52px;box-shadow:0 0 0 12px #0a0f14,0 0 0 14px #2a3440,0 30px 80px #000c;margin:0}
+.sbar{display:none;height:44px;padding:0 30px;align-items:center;justify-content:space-between;font-weight:600;font-size:15px;flex:none}
+body.framed .sbar{display:flex}
+.sbar i{width:120px;height:30px;border-radius:16px;background:#000;display:block}
+.ph{display:grid;grid-template-columns:40px 1fr auto;align-items:center;gap:8px;padding:10px 16px 10px;border-bottom:1px solid var(--edge);background:#0b1c2b;flex:none}
+.back{width:40px;height:40px;border-radius:20px;display:flex;align-items:center;justify-content:center}
+.brand{font-size:20px;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.live{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;letter-spacing:.08em;color:#fff;background:#C8102E;border-radius:4px;padding:1px 6px;margin-right:6px;vertical-align:1px}
+.live::before{content:"";width:6px;height:6px;border-radius:3px;background:#fff;animation:spark 1.2s infinite}
+.acct{text-align:right;line-height:1.2;background:var(--card);border:1px solid var(--edge);border-radius:12px;padding:6px 10px}
+.acct p{font-size:11px;color:var(--mist)}.acct b{font-size:15px}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--edge);background:#0b1c2b;flex:none;padding-bottom:env(safe-area-inset-bottom)}
+body.framed .tabs{padding-bottom:18px}
+body.framed .toast{bottom:96px}
+.tabs button{height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;font-weight:600;color:var(--dim)}
+.tabs button[aria-current=page]{color:var(--gold)}
+.scr{overflow-y:auto;min-height:0;scrollbar-width:none}.scr::-webkit-scrollbar{display:none}
+.tk{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.tk span{font:600 13px 'Public Sans',Arial;background:#0b1c2b;border:1px dashed var(--gold);color:var(--gold);border-radius:6px;padding:3px 8px}
+.toast{position:absolute;left:16px;right:16px;bottom:78px;background:#F4EFE6;color:var(--navy);border-radius:14px;padding:12px 16px;font-weight:700;display:flex;gap:10px;align-items:center;box-shadow:0 10px 30px #0008;z-index:8;animation:pop .35s ease-out both}
+.list{display:flex;flex-direction:column;gap:8px}
+.item{display:grid;grid-template-columns:56px 1fr auto;gap:12px;align-items:center;background:var(--card);border:1px solid var(--edge);border-radius:14px;padding:10px 12px}
+.sec{font:600 18px Oswald,Arial,sans-serif;margin-top:6px}
+.rules p{color:var(--mist);font-size:15px}.rules b{color:var(--sand)}
+.sumrow{display:flex;justify-content:space-between;font-size:15px;padding:8px 0;border-bottom:1px solid var(--edge)}
+.spinner{width:22px;height:22px;border-radius:11px;border:3px solid #0E223355;border-top-color:var(--navy);animation:spin .8s linear infinite;display:inline-block;vertical-align:-5px;margin-right:8px}
+.scr>*{flex:none}
+.ph{display:flex;justify-content:space-between;align-items:center;padding:20px 20px 8px}
+.brand{font-size:24px;letter-spacing:.04em}
+.cred{font-size:14px;font-weight:700;background:var(--card);border:1px solid var(--edge);border-radius:20px;padding:6px 12px}
+.scr{flex:1;display:flex;flex-direction:column;padding:8px 20px 20px;gap:14px;position:relative}
+.potcard{border-radius:20px;background:var(--card);border:2px solid var(--gold);padding:16px;text-align:center}
+.pot{font-size:54px}
+.sea{display:block;width:calc(100% + 40px);margin:0 -20px;height:auto}
+.lead{font-size:16px;color:var(--mist);text-align:center}
+.choose{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.choose button{border-radius:14px;border:2px solid var(--edge);background:var(--card);padding:10px 0;text-align:center}
+.choose button[aria-pressed=true]{border-color:var(--gold);background:#22405c}
+.choose b{display:block;font:600 26px Oswald,Arial,sans-serif}
+.choose span{font-size:13px;color:var(--mist)}
+.cta{height:58px;border-radius:29px;background:var(--gold);color:var(--navy);font:700 21px Oswald,Arial,sans-serif;letter-spacing:.03em;width:100%}
+.ghost{height:52px;border-radius:26px;border:2px solid var(--sand);font:600 19px Oswald,Arial,sans-serif;width:100%}
+.lnk{color:var(--mist);text-decoration:underline;font-size:14px;align-self:center;padding:10px}
+.full{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;background:var(--deep);overflow:hidden}
+.full svg.bg{position:absolute;inset:0;width:100%;height:100%}
+.ttl{position:relative;text-align:center;padding-top:28px}
+.ttl .o{font-size:30px;margin-top:2px}
+.big{width:168px;height:168px;border-radius:50%;white-space:nowrap;border:6px solid var(--sand);background:var(--gold);color:var(--navy);font:700 28px Oswald,Arial,sans-serif;letter-spacing:.04em;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.pulse{animation:pulse 1s ease-in-out infinite}
+.bot{position:absolute;left:20px;right:20px;bottom:18px;display:flex;flex-direction:column;align-items:center;gap:14px}
+.bar{width:100%;height:16px;border-radius:8px;background:var(--card);border:1px solid var(--edge);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--gold);border-radius:8px}
+.sheet{position:absolute;inset:0;background:#000a;display:flex;align-items:flex-end;justify-content:center;z-index:9}
+.sheet>div{width:100%;max-width:430px;background:var(--navy);border-top:2px solid var(--gold);border-radius:20px 20px 0 0;padding:20px;display:flex;flex-direction:column;gap:10px}
+.sheet button.row{height:48px;border-radius:12px;background:var(--card);border:1px solid var(--edge);font-weight:600;text-align:left;padding:0 16px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.seg button{height:44px;border-radius:10px;border:2px solid var(--edge);font-size:14px;font-weight:600}
+.seg button[aria-pressed=true]{border-color:var(--gold);background:#22405c}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(4px)}}
+@keyframes swim{0%,100%{transform:translateX(0)}50%{transform:translateX(-14px)}}
+@keyframes tug{0%,100%{transform:translate(0,0) rotate(0)}50%{transform:translate(-10px,8px) rotate(-8deg)}}
+@keyframes ring{0%{r:6;opacity:.9}100%{r:46;opacity:0}}
+@keyframes buzz{0%,100%{transform:translateX(0)}25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+@keyframes pop{0%{transform:scale(.4);opacity:0}60%{transform:scale(1.1);opacity:1}100%{transform:scale(1)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes spark{0%,100%{opacity:.2}50%{opacity:1}}
+@keyframes thrash{0%,100%{transform:translate(0,0) rotate(-4deg)}50%{transform:translate(-6px,-10px) rotate(5deg)}}
+</style>
+<div id="phone" hidden></div>
+<input type="file" id="cam" accept="image/*" capture="user" hidden>
+
+<style>
+#lounge{position:fixed;inset:0;background:#000;overflow:hidden}
+#stage{position:absolute;left:50%;top:50%;width:1600px;height:900px;transform-origin:center;background:var(--deep);overflow:hidden}
+.lt{position:absolute;left:0;right:0;top:0;height:200px;display:flex;justify-content:space-between;align-items:flex-start;padding:40px 56px}
+.lpot{border:2px solid var(--gold);border-radius:16px;padding:12px 36px;text-align:center;background:#0E2233cc}
+.lpot .o{font-size:76px}
+.feed{position:absolute;left:0;right:0;bottom:0;height:90px;border-top:2px solid var(--gold);background:#0b1c2b;display:flex;align-items:center;gap:40px;padding:0 56px;font-size:22px;white-space:nowrap;overflow:hidden}
+.ov{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:radial-gradient(circle at 50% 40%,#2a3a22ee,#061624f5 60%);text-align:center}
+.ov .o.h{font-size:96px}
+.chip{display:inline-flex;flex-direction:column;align-items:center;border-radius:14px;background:var(--card);border:1px solid var(--edge);padding:10px 26px}
+.chip.g{background:var(--gold);color:var(--navy);border-color:var(--gold)}
+.chip .o{font-size:44px}
+#lfeed>span{flex:none}
+.lp{position:absolute;right:16px;bottom:104px;display:flex;flex-direction:column;align-items:flex-end;gap:8px;z-index:3}
+.lp>button{width:52px;height:52px;border-radius:26px;background:var(--card);border:1px solid var(--edge);font-size:22px}
+.lp .pane{background:var(--navy);border:2px solid var(--gold);border-radius:16px;padding:16px;width:330px;display:flex;flex-direction:column;gap:8px;font-size:16px}
+.lp .pane button.row{height:46px;border-radius:10px;background:var(--card);border:1px solid var(--edge);font-weight:600;text-align:left;padding:0 14px}
+</style>
+<div id="lounge" hidden><div id="stage"></div></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rnd=(a,b)=>a+Math.random()*(b-a), ri=(a,b)=>Math.floor(rnd(a,b+1));
+const money=n=>'$'+Math.round(n).toLocaleString('en-US');
+const PRICE=5, DUR=4*60*1000, AUTO_LAND=45000;
+const FISH='M0 20 C20 0 60 0 80 20 L100 5 L100 35 L80 20 C60 40 20 40 0 20 Z';
+const MARLIN='M0 118 L170 110 C190 96 230 88 280 88 C300 60 330 30 380 20 C370 50 360 75 362 92 C420 96 470 104 510 112 L560 60 C556 95 552 110 556 120 C552 130 556 145 560 180 L510 128 C470 138 420 146 360 150 C320 152 260 150 220 142 C200 140 185 132 170 126 Z';
+const SPECIES=[['Mahi-mahi','#5FBF4A',10,35],['Yellowfin tuna','#E0A83A',20,90],['Red snapper','#E8643C',4,18],['Wahoo','#7FD3E6',15,60],['Grouper','#C99A6B',8,40],['Barracuda','#BFD3DF',5,30]];
+/* ---- stylized fish art: 200x80 box, head on the left ---- */
+const SP=[
+ {top:'#0f6e5c',mid:'#7cc94a',bel:'#f1d548',fin:'#1593a0',eye:[22,36],
+  body:'M6 46 C4 22 26 8 64 10 C112 13 150 26 170 37 L170 43 C150 54 112 66 64 68 C30 69 8 62 6 46Z',
+  fins:['M20 13 C60 -2 128 6 166 32 L150 30 C118 16 70 12 24 18Z','M96 64 C120 66 146 58 164 46 L150 48 C128 58 110 62 96 62Z','M164 40 L198 8 C190 28 190 52 198 72Z'],
+  pec:'M44 44 C56 46 66 52 70 58 C58 56 48 52 44 44Z',
+  marks:[[60,30],[80,37],[102,31],[122,40],[70,49],[93,51],[140,36],[112,52]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2.4" fill="#1d6fd1" opacity=".75"/>`).join('')},
+ {top:'#16264c',mid:'#8ea6bd',bel:'#eef2f5',fin:'#f2c230',eye:[20,37],
+  body:'M4 40 C14 24 50 14 92 15 C130 16 156 28 168 37 L168 43 C156 52 130 64 92 65 C50 66 14 56 4 40Z',
+  fins:['M78 17 C88 4 100 -6 114 -12 C108 2 104 12 100 18Z','M100 63 C106 74 112 82 122 88 C114 76 110 70 112 62Z','M162 40 C176 26 188 14 199 4 C194 22 192 30 186 40 C192 50 194 58 199 76 C188 66 176 54 162 40Z',
+   ...[130,138,146,154].map(x=>`M${x} ${22+(x-130)*.4} l4 -6 l3 7Z`),...[130,138,146,154].map(x=>`M${x} ${58-(x-130)*.4} l4 6 l3 -7Z`)],
+  pec:'M36 41 C58 40 80 44 98 50 C76 49 54 47 36 43Z',
+  marks:'<path d="M28 34 C70 30 120 32 162 39" stroke="#f2c230" stroke-width="3" fill="none" opacity=".85"/>'},
+ {top:'#9c1f1a',mid:'#e25a3a',bel:'#f9c9b5',fin:'#d9473a',eye:[24,34],iris:'#c0392b',
+  body:'M6 44 C16 20 50 8 92 8 C130 10 156 26 168 37 L168 45 C152 58 124 70 88 70 C48 70 16 62 6 44Z',
+  fins:['M40 12 L48 0 L56 10 L64 -2 L72 9 L80 -1 L88 9 L96 1 L104 10 L116 4 L132 14 L144 22 L120 18 L80 14Z','M104 66 C116 76 132 74 146 58 C128 62 116 66 104 66Z','M162 41 L198 14 C192 30 192 52 198 70Z'],
+  pec:'M42 46 C58 46 70 54 74 62 C60 58 48 54 42 46Z',marks:'<path d="M30 26 C70 18 120 22 160 36" stroke="#fff" stroke-width="2" fill="none" opacity=".25"/>'},
+ {top:'#0f3a60',mid:'#5c8fb6',bel:'#e6eef3',fin:'#1f5f8f',eye:[16,38],
+  body:'M2 40 C14 30 50 24 100 24 C140 24 160 32 170 38 L170 42 C160 48 140 56 100 56 C50 56 14 50 2 40Z',
+  fins:['M46 25 C80 15 120 17 142 26 L130 27 C110 23 80 22 50 27Z','M120 55 C130 60 140 58 148 52 L138 52Z','M164 40 L196 16 C190 30 190 50 196 64Z'],
+  pec:'M32 42 C44 42 54 46 58 50 C46 48 38 46 32 42Z',
+  marks:[50,64,78,92,106,120,134,148].map(x=>`<path d="M${x} 24 L${x-4} 46" stroke="#123f66" stroke-width="3.5" opacity=".55"/>`).join('')},
+ {top:'#3f2a18',mid:'#9b7048',bel:'#e0c39a',fin:'#6b4a2b',eye:[26,32],
+  body:'M4 44 C6 22 38 10 86 10 C128 10 156 22 168 36 L168 46 C154 60 126 72 86 72 C40 72 6 64 4 44Z',
+  fins:['M44 12 C80 0 130 2 160 26 L150 26 C124 14 86 12 50 16Z','M100 68 C118 76 140 70 152 58 C134 64 116 68 100 68Z','M162 41 C176 24 198 22 199 41 C198 60 176 58 162 41Z'],
+  pec:'M44 48 C60 46 74 54 76 64 C62 62 50 58 44 48Z',
+  marks:'<path d="M4 47 C12 50 22 50 30 46" stroke="#2a1a0c" stroke-width="2" fill="none"/>'+[[60,26,12,8],[96,22,14,8],[130,30,10,7],[80,46,14,9],[118,50,12,8],[50,52,9,6]].map(([x,y,a,b])=>`<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="#2e1d0e" opacity=".35"/>`).join('')},
+ {top:'#26343f',mid:'#93a7b4',bel:'#eef2f4',fin:'#55697a',eye:[24,37],
+  body:'M0 42 L14 36 C40 28 90 26 130 27 C152 28 164 34 170 38 L170 42 C164 46 152 52 130 53 C90 54 40 52 14 46Z',
+  fins:['M70 29 L80 15 L90 28Z','M124 28 L134 17 L142 29Z','M120 52 L130 62 L138 51Z','M164 40 L196 18 C190 32 190 48 196 62Z'],
+  pec:'M34 43 C44 43 52 46 56 50 C46 48 40 46 34 43Z',
+  marks:[56,74,92,110,128,146].map(x=>`<path d="M${x} 28 l-6 10 l6 4" stroke="#26343f" stroke-width="3" fill="none" opacity=".5"/>`).join('')}
+];
+function fishArt(i,o){o=o||{};i=(i|0)%SP.length;const p=SP[i];
+ if(o.shadow)return `<g fill="#0B3550" stroke="#7FD3E6" stroke-width="1.6" stroke-linejoin="round">${p.fins.map(d=>`<path d="${d}"/>`).join('')}<path d="${p.body}"/></g>`;
+ const [ex,ey]=p.eye;
+ return `<g stroke-linejoin="round">${p.fins.map(d=>`<path d="${d}" fill="${p.fin}" stroke="${p.top}" stroke-width="1" opacity=".95"/>`).join('')}
+ <path d="${p.body}" fill="url(#fg${i})" stroke="${p.top}" stroke-width="1.4"/>
+ <g clip-path="url(#fc${i})">${p.marks}<path d="M0 30 C60 18 120 20 170 34" stroke="#fff" stroke-width="5" opacity=".14" fill="none"/></g>
+ <path d="M${ex+20} ${ey-12} C${ex+27} ${ey-2} ${ex+27} ${ey+10} ${ex+20} ${ey+18}" stroke="${p.top}" stroke-width="1.6" fill="none" opacity=".6"/>
+ <path d="${p.pec}" fill="${p.fin}" stroke="${p.top}" stroke-width="1" opacity=".9"/>
+ <circle cx="${ex}" cy="${ey}" r="5.5" fill="#f4efe6"/><circle cx="${ex-.5}" cy="${ey}" r="3.6" fill="${p.iris||'#10161c'}"/><circle cx="${ex-.5}" cy="${ey}" r="2" fill="#10161c"/><circle cx="${ex-1.8}" cy="${ey-1.6}" r="1.1" fill="#fff"/></g>`}
+const fishAt=(i,x,y,s,extra)=>`<g ${extra||''}><g transform="translate(${x} ${y}) scale(${s})">${fishArt(i)}</g></g>`;
+function marlinArt(o){o=o||{};
+ if(o.shadow)return `<path d="${MARLIN}" fill="#0B3550" stroke="#7FD3E6" stroke-width="3"/>`;
+ return `<g><path d="M232 132 C252 152 270 166 294 172 C278 156 262 142 246 132Z" fill="#173f74"/><path d="${MARLIN}" fill="url(#gm)" stroke="#0b2246" stroke-width="2"/>
+ <path d="M280 88 C300 60 330 30 380 20 C370 50 360 75 362 92 C330 90 300 89 280 88Z" fill="#163e78" opacity=".9"/>
+ <g clip-path="url(#cm)">${[236,258,280,302,324,346,368,390,412,434,456].map(x=>`<path d="M${x} 92 L${x-6} 146" stroke="#8fd3f0" stroke-width="4" opacity=".55"/>`).join('')}<path d="M170 112 C260 100 400 104 510 116" stroke="#fff" stroke-width="6" opacity=".15" fill="none"/></g>
+ <path d="M244 134 C270 148 300 152 330 150" stroke="#1c4f8f" stroke-width="2" fill="none"/>
+ <circle cx="196" cy="108" r="5" fill="#f4efe6"/><circle cx="195.5" cy="108" r="3.2" fill="#10161c"/><circle cx="194.5" cy="106.6" r="1" fill="#fff"/></g>`}
+const DEFS=`<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${SP.map((p,i)=>`<linearGradient id="fg${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${p.top}"/><stop offset=".5" stop-color="${p.mid}"/><stop offset="1" stop-color="${p.bel}"/></linearGradient><clipPath id="fc${i}"><path d="${p.body}"/></clipPath>`).join('')}
+ <linearGradient id="gm" x1="0" y1="0" x2="0" y2="1"><stop offset=".25" stop-color="#0f2c5c"/><stop offset=".6" stop-color="#2a6fbf"/><stop offset="1" stop-color="#dfe8ef"/></linearGradient><clipPath id="cm"><path d="${MARLIN}"/></clipPath>
+ <linearGradient id="blank" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a4652"/><stop offset="1" stop-color="#121a22"/></linearGradient></defs></svg>`;
+document.body.insertAdjacentHTML('afterbegin',DEFS);
+/* rod with reel and guides, tip at (262,160) in the 390-wide phone scenes */
+function rodArt(spin){const P=t=>[262+138*t,160-68*t];const g=[.14,.32,.52].map(t=>{const[x,y]=P(t);return `<circle cx="${x}" cy="${y+3}" r="3.2" fill="none" stroke="#c9ced3" stroke-width="1.6"/>`}).join('');
+ return `<g><path d="M262 160 L400 92" stroke="#0b1016" stroke-width="7" stroke-linecap="round" opacity=".35" transform="translate(2 4)"/>
+ <path d="M262 160 L330 126" stroke="url(#blank)" stroke-width="3.5" stroke-linecap="round"/><path d="M330 126 L410 87" stroke="url(#blank)" stroke-width="6.5" stroke-linecap="round"/>
+ <path d="M384 100 L420 82" stroke="#c8a46a" stroke-width="11" stroke-linecap="round"/>${[388,396,404,412].map(x=>`<path d="M${x} ${100-(x-384)*.5-5} l2 9" stroke="#a88552" stroke-width="1"/>`).join('')}
+ <path d="M372 106 L366 118" stroke="#8a939c" stroke-width="4"/>${g}
+ <g transform="translate(362 126)"><circle r="14" fill="#c9ced3" stroke="#5b6670" stroke-width="2"/><circle r="8" fill="#8a939c"/><circle r="3" fill="#3a4652"/>
+ <g ${spin?'id="crank" ':''}style="transform-origin:0 0"><path d="M0 0 L16 8" stroke="#3a4652" stroke-width="3.5" stroke-linecap="round"/><circle cx="16" cy="8" r="4.5" fill="#1d2730"/></g></g></g>`}
+const hookArt=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s||1})"><ellipse cx="0" cy="-10" rx="2.6" ry="4.2" fill="#5b6670"/><path d="M0 -5 L0 10 C0 19 10 19 10 10 L10 6" fill="none" stroke="#d5dbe0" stroke-width="1.9" stroke-linecap="round"/><path d="M10 6 L7 9.5" stroke="#d5dbe0" stroke-width="1.6" stroke-linecap="round"/></g>`;
+const bobber=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s||1})"><line x1="0" y1="-14" x2="0" y2="-6" stroke="#1d2730" stroke-width="2"/><path d="M-7 0 A7 7 0 0 1 7 0Z" fill="#d62f2f"/><path d="M-7 0 A7 7 0 0 0 7 0Z" fill="#f4efe6"/><path d="M-7 0 H7" stroke="#1d2730" stroke-width="1"/></g>`;
+const fishSvg=(x,y,s,c,extra='')=>`<g ${extra}><path transform="translate(${x} ${y}) scale(${s})" d="${FISH}" fill="${c}"/></g>`;
+
+/* ---------- sound ---------- */
+let ac=null, muted=false;
+function A(){if(!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ac&&ac.state==='suspended')ac.resume().catch(()=>{});return ac}
+function tone(f,d,type,v,when,f2){const a=A();if(!a||muted)return;const t=a.currentTime+(when||0),o=a.createOscillator(),g=a.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v||.12,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+.05)}
+function noise(d,v,when,freq){const a=A();if(!a||muted)return;const t=a.currentTime+(when||0),b=a.createBuffer(1,a.sampleRate*d,a.sampleRate),ch=b.getChannelData(0);for(let i=0;i<ch.length;i++)ch[i]=Math.random()*2-1;const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();s.buffer=b;f.type='bandpass';f.frequency.value=freq||900;g.gain.setValueAtTime(v||.2,t);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(f).connect(g).connect(a.destination);s.start(t)}
+const sfx={
+ coin(){tone(880,.08,'square',.06);tone(1320,.18,'square',.06,.07)},
+ strike(){noise(.45,.35,0,500);tone(110,.5,'sawtooth',.1,0,45)},
+ tick(){tone(1700+Math.random()*300,.03,'square',.04)},
+ splash(){noise(.7,.3,0,1400)},
+ catch(){[523,659,784,1047].forEach((f,i)=>tone(f,.35,'triangle',.12,i*.09))},
+ drum(){for(let i=0;i<28;i++)noise(.07,.1+i*.006,i*.12,180)},
+ fanfare(){[392,523,659,784,659,784,1047].forEach((f,i)=>tone(f,.4,'sawtooth',.07,i*.15));noise(1.2,.25,1.1,1400)}
+};
+const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+
+/* ---------- derby engine (run by the lounge, or by a phone on its own) ---------- */
+function newDerby(no){return{no,sim:7296,phase:'open',endsAt:Date.now()+DUR,winner:null,phaseAt:Date.now(),feed:[],realOnly:true,mr:0,next:0}}
+function simCatch(E){const s=SPECIES[ri(0,SPECIES.length-1)];E.feed.unshift({c:ri(1000,9999),f:s[0],lb:ri(s[2],s[3])});E.feed.length=Math.min(E.feed.length,6)}
+// entries: [{cabin, peer, lines}]
+function engineTick(E,entries){
+ const now=Date.now();
+ if(E.phase==='open'){
+  E.sim+=ri(0,3);
+  if(now>E.next){simCatch(E);E.next=now+rnd(3500,7000)}
+  if(now>=E.endsAt)startDraw(E,entries);
+ }else if(E.phase==='draw'&&now-E.phaseAt>4500){E.phase='reel';E.phaseAt=now;E.mr=0}
+ else if(E.phase==='reel'){
+  if(!E.winner.peer&&!E.winner.local)E.mr=Math.min(1,(now-E.phaseAt)/7000);
+  if(E.mr>=1||now-E.phaseAt>AUTO_LAND){E.mr=1;E.phase='landed';E.phaseAt=now}
+ }
+}
+function startDraw(E,entries){
+ const real=entries.reduce((a,e)=>a+e.lines,0), total=real+(E.realOnly&&real>0?0:E.sim);
+ let r=Math.random()*total, w=null;
+ for(const e of entries){if(r<e.lines){w={cabin:e.cabin,peer:e.peer||null,local:!!e.local};break}r-=e.lines}
+ E.winner=w||{cabin:ri(1000,9999),peer:null,local:false};
+ E.phase='draw';E.phaseAt=Date.now();E.endsAt=Date.now();E.drawFrom=total;
+}
+const potOf=(E,real)=>(E.sim+real)*PRICE/2;
+
+/* ---------- live sync with the derby server ---------- */
+let room=null, myPeer=null, hostState=null, hostSeen=0, ws=null, VIEW='phone', CFG={needCode:false,needHost:false}, retry=null;
+const hosted=()=>Date.now()-hostSeen<5000;
+const store={get(k){try{return localStorage.getItem(k)||''}catch(e){return ''}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const facade={presence(p){wsSend({t:'p',p});return Promise.resolve()}};
+function wsSend(m){if(ws&&ws.readyState===1)ws.send(JSON.stringify(m))}
+function askCode(bad){return new Promise(done=>{const d=document.createElement('div');d.className='gate';
+ d.innerHTML=`<form><p class="k">Deep Sea Derby</p><p class="o" style="font-size:30px;margin:4px 0 6px">Enter the derby code</p><p class="sub">Your host has the code.</p>
+ <input id="gc" inputmode="text" autocomplete="off" autocapitalize="characters" aria-label="Derby code" required><p class="sub" style="color:#ff9b8a;min-height:20px">${bad?'That code didn’t work. Try again.':''}</p><button class="cta">Join the derby</button></form>`;
+ document.body.appendChild(d);const f=d.querySelector('form');setTimeout(()=>d.querySelector('input').focus(),50);
+ f.onsubmit=e=>{e.preventDefault();store.set('dsd.code',d.querySelector('input').value.trim());d.remove();done()}})}
+async function connectRoom(view){VIEW=view;
+ try{const r=await fetch('/config',{cache:'no-store'});if(!r.ok)throw 0;CFG=await r.json()}catch(e){return} // no server: the page runs on its own
+ if(CFG.needCode&&!store.get('dsd.code'))await askCode(false);
+ openWS()}
+function reconnect(){if(ws){ws.onclose=null;try{ws.close()}catch(e){}}room=null;openWS()}
+function openWS(){clearTimeout(retry);
+ const q=new URLSearchParams({role:VIEW,code:store.get('dsd.code'),host:VIEW==='lounge'?store.get('dsd.host'):''});
+ ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws?'+q);
+ ws.onopen=()=>{room=facade;if(VIEW==='phone')phone.pushPresence()};
+ ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}if(m.t!=='state')return;myPeer=m.you;
+  if(VIEW==='phone'){hostState=m;hostSeen=Date.now();phone.fromHost()}else lounge.fromServer(m)};
+ ws.onclose=e=>{room=null;if(e.code===4001){store.set('dsd.code','');askCode(true).then(openWS);return}retry=setTimeout(openWS,2000)};
+}
+/* ===================== PHONE ===================== */
+const phone=(()=>{
+ let S={cabin:ri(1000,9999),credits:100,lines:0,log:[],derbyNo:1,pick:5,tickets:[],tab:'derby'};
+ let buySheet=0, toast=null, toastT=0;
+ let E=newDerby(1);           // local engine when no lounge is running
+ let scr='home', cur=null, prog=0, holding=false, nextStrike=0, sheet=false, seenPhase='open', mrLocal=0;
+ const root=$('phone');
+ const H=()=>hosted()&&hostState;
+ const view=()=>H()?hostState:{no:E.no,pot:potOf(E,S.lines),lines:E.sim+S.lines,left:Math.max(0,E.endsAt-Date.now()),phase:E.phase,winner:E.winner&&{cabin:E.winner.cabin,peer:E.winner.local?'me':null},mr:E.mr,feed:E.feed,drawFrom:E.drawFrom,realOnly:E.realOnly};
+ const isMeWinner=v=>v.winner&&(v.winner.peer==='me'||(myPeer&&v.winner.peer===myPeer));
+ function save(){store.set('dsd.state',JSON.stringify({S:Object.assign({},S,{tab:'derby'})}))}
+ function pushPresence(extra){if(!room)return;room.presence(Object.assign({role:'phone',cabin:S.cabin,lines:S.lines,no:view().no},extra||{})).catch(()=>{})}
+
+ const cash=n=>'$'+n.toFixed(2);
+ const clock=()=>{const d=new Date();return (d.getHours()%12||12)+':'+String(d.getMinutes()).padStart(2,'0')};
+ const ICON={back:'<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  derby:'<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12c3-4 9-5 13-2l4-3v10l-4-3c-4 3-10 2-13-2z" fill="currentColor"/></svg>',
+  lines:'<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v4a2 2 0 000 4v4H4v-4a2 2 0 000-4z" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
+  rules:'<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 11v6M12 7v.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>',
+  ok:'<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#2E9E6B"/><path d="M7 12l3 3 7-7" fill="none" stroke="#fff" stroke-width="2.5"/></svg>'};
+ const sbar=()=>`<div class="sbar" aria-hidden="true"><span id="clk">${clock()}</span><i></i><span>●●● ▮</span></div>`;
+ const header=()=>sbar()+`<header class="ph"><button class="back" aria-label="Back to the HUB app">${ICON.back}</button><div><p class="o brand">Deep Sea Derby</p><p class="sub" style="font-size:12px"><span class="live">LIVE</span>Fleetwide 50/50</p></div><div class="acct"><p>Cabin ${S.cabin}</p><b id="cred">${cash(S.credits)}</b></div></header>`;
+ const tabs=()=>`<nav class="tabs" aria-label="Sections">${[['derby','Derby'],['lines','My lines'],['rules','Rules']].map(([k,l])=>`<button data-tab="${k}" ${S.tab===k?'aria-current="page"':''}>${ICON[k]}${l}</button>`).join('')}</nav>`;
+ function seaSvg(n){
+  const k=Math.min(n,8),xs=[...Array(k)].map((_,i)=>Math.round(40+(i+.5)*(310/k)));
+  return `<svg class="sea" viewBox="0 0 390 230" aria-hidden="true"><defs><linearGradient id="dg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14608A"/><stop offset="1" stop-color="#0E2233"/></linearGradient></defs>
+  <rect y="30" width="390" height="200" fill="url(#dg)"/><path d="M0 30 C60 20 120 40 195 30 S330 20 390 30 L390 44 L0 44 Z" fill="#1B78A8"/>
+  ${fishAt(3,240,140,.3,'style="animation:swim 4s ease-in-out infinite"')}${fishAt(0,50,175,.26,'style="animation:swim 5s ease-in-out 1s infinite"')}${fishAt(2,150,100,.22,'style="animation:swim 3.5s ease-in-out .5s infinite"')}
+  ${xs.map((x,i)=>{const d=90+((i*53)%100);return `<g style="animation:bob ${2+i%3*.4}s ease-in-out ${i*.3}s infinite"><line x1="${x}" y1="28" x2="${x}" y2="${d}" stroke="#e8e2d4" stroke-width="1.2" opacity=".8"/>${bobber(x,30,.9)}${hookArt(x,d,.8)}</g>`}).join('')}
+  ${k?'':'<text x="195" y="140" text-anchor="middle" fill="#BFD3DF" font-size="14" font-family="Public Sans,Arial">No lines in the water yet</text>'}</svg>`;
+ }
+ function home(){
+  const v=view();
+  if(S.tab==='lines')return header()+linesTab()+tabs();
+  if(S.tab==='rules')return header()+rulesTab()+tabs();
+  return header()+`<div class="scr">
+  <section class="potcard"><p class="k">Tonight’s fleet pot</p><p class="o pot" id="pot">${money(v.pot)}</p><p class="sub" id="timer"></p></section>
+  ${seaSvg(S.lines)}
+  <p class="lead" id="wait">${S.lines?`You have ${S.lines} line${S.lines>1?'s':''} in tonight’s draw. Waiting for a bite…`:'Buy lines to join tonight’s derby. Half of every line goes into the pot.'}</p>
+  ${S.tickets.length?`<div class="tk">${S.tickets.slice(-5).map(t=>`<span>#${t}</span>`).join('')}${S.tickets.length>5?`<span>+${S.tickets.length-5} more</span>`:''}</div>`:''}
+  <div class="choose" role="group" aria-label="How many lines">${[1,5,10].map(n=>`<button data-pick="${n}" aria-pressed="${S.pick===n}"><b>${n}</b><span>${n===1?'line':'lines'}</span></button>`).join('')}</div>
+  <button class="cta" id="buy" ${S.credits<S.pick*PRICE||v.phase!=='open'?'disabled':''}>Buy ${S.pick} line${S.pick>1?'s':''} · ${cash(S.pick*PRICE)}</button>
+  <p class="fine">${H()?'Live with the lounge screen. ':''}Demo balance only, no real money. Catches are for fun; the pot is a random draw at the weigh-in.</p>
+  <button class="lnk" id="ctl">Demo controls</button></div>`+tabs();
+ }
+ function linesTab(){const v=view();return `<div class="scr">
+  <p class="sec">Tonight’s lines</p>
+  ${S.lines?`<div class="potcard" style="text-align:left;border-width:1px"><div class="sumrow"><span>Lines in the draw</span><b>${S.lines}</b></div><div class="sumrow"><span>Lines in the water fleetwide</span><b id="fl">${v.lines.toLocaleString('en-US')}</b></div><div class="sumrow" style="border:0"><span>Your chance tonight</span><b id="odds">1 in ${Math.max(1,Math.round(v.lines/S.lines)).toLocaleString('en-US')}</b></div></div><div class="tk">${S.tickets.map(t=>`<span>#${t}</span>`).join('')}</div>`:'<p class="lead">No lines yet tonight. Buy lines on the Derby tab.</p>'}
+  <p class="sec">Catch log</p>
+  ${S.log.length?`<div class="list">${S.log.map((c,k)=>[c,k]).reverse().map(([c,k])=>`<div class="item"><svg width="56" height="24" viewBox="-2 -14 204 104" aria-hidden="true">${fishArt(c.i||0)}</svg><div><b>${esc(c.f)}</b><p class="sub" style="font-size:13px">${esc(c.at||'')}</p></div><div style="display:flex;align-items:center;gap:10px"><b class="o" style="font-size:20px;color:var(--gold)">${c.lb} lb</b><button data-shot="${k}" aria-label="Photo with this ${esc(c.f)}" style="width:44px;height:44px;border-radius:22px;border:1px solid var(--edge);background:#0b1c2b;display:flex;align-items:center;justify-content:center"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l2-3h6l2 3h3v13H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="13" r="4" fill="none" stroke="currentColor" stroke-width="2"/></svg></button></div></div>`).join('')}</div><p class="fine" style="margin-top:8px">Tap the camera to take a photo with any fish and send it to the lounge.</p>`:'<p class="lead">Fish you reel up tonight show here.</p>'}
+  </div>`}
+ function rulesTab(){return `<div class="scr rules">
+  <p class="sec">How Deep Sea Derby works</p>
+  <p><b>Buy lines.</b> Each line is ${cash(PRICE)}, charged to your onboard account. Half of every line goes into tonight’s fleetwide pot.</p>
+  <p><b>Fish for fun.</b> Through the day fish bite and you reel them up. Catches are for show and don’t change your chances.</p>
+  <p><b>Weigh-in.</b> At the nightly weigh-in a certified random draw picks one line from every line sold across the fleet. That guest reels up the legendary marlin and wins the pot.</p>
+  <p><b>Your chance</b> is your lines divided by all lines sold tonight, shown on the My lines tab.</p>
+  <p class="sec">Play responsibly</p>
+  <p>You must be of legal casino age onboard to play. Set a daily spend limit or take a break any time in the HUB app settings. Help is available from the casino host.</p>
+  <p class="fine" style="margin-top:8px">Demo build by LakeBums Interactive. Balance and purchases are simulated; the draw is a plain random pick, not the certified draw.</p></div>`}
+ const water=`<defs><linearGradient id="deep" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14608A"/><stop offset="1" stop-color="#061624"/></linearGradient></defs><rect y="150" width="390" height="1200" fill="url(#deep)"/><path d="M0 150 C60 138 120 162 195 150 S330 138 390 150 L390 170 L0 170 Z" fill="#1B78A8"/>`;
+ const bg=(inner,spin)=>`<svg class="bg" viewBox="0 0 390 844" preserveAspectRatio="xMidYMin slice" aria-hidden="true">${water}${inner}${rodArt(spin)}</svg>`;
+ const note=t=>`<p class="fine" style="max-width:340px">${t}</p>`;
+ const NOTE='Catches are for fun and are decided when the line is cast. The 50/50 pot is a separate random draw.';
+ function strike(){return `<div class="full">${bg(`<path d="M262 160 C250 260 240 360 236 440" fill="none" stroke="#e8e2d4" stroke-width="1.6"/><circle cx="262" cy="160" r="6" fill="none" stroke="#7FD3E6" stroke-width="2" style="animation:ring 1.2s ease-out infinite"/><circle cx="262" cy="160" r="6" fill="none" stroke="#7FD3E6" stroke-width="2" style="animation:ring 1.2s ease-out .6s infinite"/><g style="animation:tug .5s ease-in-out infinite;transform-origin:236px 450px"><g transform="translate(236 410) scale(.75)">${fishArt(cur.i,{shadow:1})}</g></g><g stroke="#E0A83A" stroke-width="3" stroke-linecap="round" style="animation:buzz .2s linear infinite"><path d="M14 300 L14 340"/><path d="M6 310 L6 330"/><path d="M376 300 L376 340"/><path d="M384 310 L384 330"/></g>`)}
+  <div class="ttl"><p class="k">Fish on!</p><p class="o">Something hit your line!</p></div>
+  <div class="bot"><p class="lead">Tap to reel it up and see what you caught.</p><button class="big pulse" id="go" style="font-size:24px">REEL IT UP</button>${note(NOTE)}</div></div>`}
+ function reel(marlin){
+  const fishG=marlin?`<g id="rf"><g style="animation:thrash .6s ease-in-out infinite;transform-origin:195px 40px"><g transform="translate(262 0) rotate(90) translate(-95 -63) scale(.56)">${marlinArt()}</g></g></g>`:`<g id="rf"><g style="animation:tug .3s ease-in-out infinite;transform-origin:262px 0"><g transform="translate(262 0) rotate(90) translate(0 -36) scale(.9)">${fishArt(cur.i)}</g></g></g>`;
+  return `<div class="full">${bg(`<line id="rl" x1="262" y1="160" x2="262" y2="420" stroke="#e8e2d4" stroke-width="1.6"/>${fishG}`,1)}
+  <div class="ttl"><p class="k">${marlin?'Your line was drawn!':'Fish on!'}</p><p class="o">${marlin?'Reel up the marlin!':'Reeling it up…'}</p></div>
+  <div class="bot"><div style="width:100%"><div style="display:flex;justify-content:space-between;font-size:14px;color:var(--mist);margin-bottom:8px"><span>Distance to the surface</span><b style="color:var(--sand)">Tap or hold REEL!</b></div><div class="bar"><i id="pb"></i></div></div>
+  <div style="position:relative;width:168px;height:168px"><svg id="spin" width="168" height="168" viewBox="0 0 168 168" style="position:absolute;inset:0" aria-hidden="true"><circle cx="84" cy="84" r="80" fill="none" stroke="#F4EFE6" stroke-width="6" stroke-dasharray="40 22"/></svg><button class="big" id="rb" style="position:absolute;inset:12px;width:auto;height:auto;border:0;font-size:32px">REEL!</button></div>
+  ${note(marlin?'You won when your line was drawn. If you don’t reel within 45 seconds, the marlin lands on its own and the pot is still yours.':NOTE)}</div></div>`;
+ }
+ function caught(){
+  const rays=[...Array(16)].map((_,a)=>{const t=a*.3927,c=Math.cos,s=Math.sin;return `<path d="M195 300 L${195+300*c(t)} ${300+300*s(t)} L${195+300*c(t+.13)} ${300+300*s(t+.13)} Z"/>`}).join('');
+  return `<div class="full" style="background:var(--navy)"><svg class="bg" viewBox="0 0 390 844" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><defs><radialGradient id="gl"><stop offset="0" stop-color="#E0A83A" stop-opacity=".55"/><stop offset="1" stop-color="#E0A83A" stop-opacity="0"/></radialGradient></defs><g fill="#E0A83A" opacity=".1" style="transform-origin:195px 300px;animation:spin 24s linear infinite">${rays}</g><circle cx="195" cy="300" r="150" fill="url(#gl)"/><g style="transform-origin:195px 300px;animation:pop .7s ease-out both"><g transform="translate(17 236) scale(1.78)">${fishArt(cur.i)}</g></g><g fill="#F4EFE6"><circle cx="70" cy="190" r="3" style="animation:spark 1.2s infinite"/><circle cx="320" cy="210" r="3.5" style="animation:spark 1.2s .4s infinite"/><circle cx="300" cy="400" r="2.5" style="animation:spark 1.2s .8s infinite"/><circle cx="90" cy="410" r="3" style="animation:spark 1.2s .2s infinite"/></g></svg>
+  <div class="ttl"><p class="k">Landed</p><p class="o">You caught it!</p></div>
+  <div style="position:absolute;top:440px;left:0;right:0;text-align:center"><p class="o" style="font-size:40px">${esc(cur.f)}</p><p class="o" style="font-size:24px;color:var(--gold)">${cur.lb} lb</p><p class="sub" style="margin-top:4px">Added to your catch log · ${S.log.length} catch${S.log.length>1?'es':''} today</p></div>
+  <div class="bot"><div class="potcard" style="width:100%;display:flex;justify-content:space-between;align-items:center;text-align:left;padding:12px 16px"><div><p class="k" style="font-size:12px">Tonight’s 50/50 pot</p><p class="o" style="font-size:30px" id="pot">${money(view().pot)}</p></div><p class="sub" style="text-align:right">Your ${S.lines} line${S.lines>1?'s are':' is'} in<br>the draw</p></div>
+  <button class="ghost" id="snap"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-5px;margin-right:8px"><path d="M4 7h3l2-3h6l2 3h3v13H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="13" r="4" fill="none" stroke="currentColor" stroke-width="2"/></svg>Photo with my catch</button><button class="cta" id="go">KEEP FISHING</button></div></div>`;
+ }
+ function draw(){const v=view();return `<div class="full" style="background:var(--navy)"><div class="ttl"><p class="k">Weigh-in</p><p class="o">The draw is on</p></div>
+  <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;position:relative"><p class="sub">Drawing one line from ${(v.drawFrom||v.lines).toLocaleString('en-US')}</p><p class="o" id="flick" style="font-size:64px;color:var(--gold)">Cabin ----</p><p class="sub">Whoever is drawn reels up the legendary marlin.</p></div>
+  <div class="bot" style="position:relative;left:0;right:0;bottom:0;padding:0 20px 18px">${note('A certified random draw in the real game. A plain random pick in this demo.')}</div></div>`}
+ function marlinWait(){const v=view();return `<div class="full">${bg(`<line id="rl" x1="262" y1="160" x2="262" y2="420" stroke="#e8e2d4" stroke-width="1.6"/><g id="rf"><g style="animation:thrash .6s ease-in-out infinite;transform-origin:262px 40px"><g transform="translate(262 0) rotate(90) translate(-95 -63) scale(.56)">${marlinArt()}</g></g></g>`)}
+  <div class="ttl"><p class="k">Weigh-in</p><p class="o">Cabin ${esc(v.winner.cabin)} was drawn</p></div>
+  <div class="bot"><p class="lead">They’re reeling up the legendary marlin. Watch the lounge screens!</p><div class="bar"><i id="pb"></i></div>${note('Your lines weren’t drawn tonight. A new derby starts tomorrow.')}</div></div>`}
+ function landed(){const v=view(),me=isMeWinner(v);
+  return `<div class="full" style="background:radial-gradient(circle at 50% 30%,#3a4a2a,#061624 65%)"><svg class="bg" viewBox="0 0 390 844" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><g style="transform-origin:195px 260px;animation:pop .8s ease-out both"><g transform="translate(14 180) scale(.65)">${marlinArt()}</g></g></svg>
+  <div class="ttl"><p class="k">Legendary blue marlin · ${812} lb</p><p class="o">${me?'You landed it!':'Cabin '+esc(v.winner.cabin)+' landed it!'}</p></div>
+  <div class="bot"><div class="potcard" style="width:100%"><p class="k">${me?'You won tonight’s 50/50 pot':'Wins tonight’s 50/50 pot'}</p><p class="o pot">${money(v.pot)}</p><p class="sub">${me?'Paid to your onboard account in the real game. Play credits in this demo.':'Thanks for fishing tonight’s derby.'}</p></div>
+  ${me?'<button class="ghost" id="snap"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-5px;margin-right:8px"><path d="M4 7h3l2-3h6l2 3h3v13H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="13" r="4" fill="none" stroke="currentColor" stroke-width="2"/></svg>Photo with my marlin</button>':''}${H()?'<p class="sub">The lounge host will start the next derby.</p>':'<button class="cta" id="go">START NEXT DERBY</button>'}</div></div>`}
+
+ function render(){
+  const v=view();
+  if(scr==='home')root.innerHTML=home();
+  else if(scr==='strike')root.innerHTML=strike();
+  else if(scr==='reel')root.innerHTML=reel(false);
+  else if(scr==='catch')root.innerHTML=caught();
+  else if(scr==='draw')root.innerHTML=draw();
+  else if(scr==='marlin')root.innerHTML=reel(true);
+  else if(scr==='watch')root.innerHTML=marlinWait();
+  else if(scr==='landed')root.innerHTML=landed();
+  else if(scr==='photo')root.innerHTML=photoHtml();
+  if(sheet)root.insertAdjacentHTML('beforeend',sheetHtml());
+  if(buySheet)root.insertAdjacentHTML('beforeend',buyHtml());
+  if(toast&&Date.now()<toastT&&scr==='home')root.insertAdjacentHTML('beforeend',`<div class="toast" role="status">${ICON.ok}<span>${esc(toast)}</span></div>`);
+  bind();tick();
+ }
+ function buyHtml(){const n=S.pick,busy=buySheet===2;return `<div class="sheet" id="bs"><div role="dialog" aria-label="Confirm purchase"><p class="o" style="font-size:24px">Confirm purchase</p>
+  <div class="sumrow"><span>Deep Sea Derby lines</span><b>${n} × ${cash(PRICE)}</b></div>
+  <div class="sumrow"><span>Goes into tonight’s pot</span><b>${cash(n*PRICE/2)}</b></div>
+  <div class="sumrow"><span>Charged to</span><b>Cabin ${S.cabin} · Onboard account</b></div>
+  <div class="sumrow" style="border:0;font-size:18px"><span>Total</span><b>${cash(n*PRICE)}</b></div>
+  <button class="cta" id="cfm" ${busy?'disabled':''}>${busy?'<span class="spinner"></span>Processing…':'Confirm and cast'}</button>
+  <button class="ghost" id="cnl" ${busy?'disabled':''}>Cancel</button>
+  <p class="fine">Demo: no real charge. Uses the demo balance.</p></div></div>`}
+ function sheetHtml(){const v=view(),h=H();return `<div class="sheet" id="sh"><div role="dialog" aria-label="Demo controls"><p class="o" style="font-size:22px">Demo controls</p>
+  ${h?'<p class="sub">The lounge screen is running this derby. Use its presenter controls.</p>':`
+  <button class="row" data-c="weigh">Start the weigh-in now</button>
+  <button class="row" data-c="min">Add 1 minute to the clock</button>
+  <p class="sub" style="margin-top:6px">Who can be drawn</p><div class="seg"><button data-c="mine" aria-pressed="${E.realOnly}">My lines only</button><button data-c="fleet" aria-pressed="${!E.realOnly}">Whole fleet</button></div>
+  <button class="row" data-c="strike" ${S.lines&&v.phase==='open'?'':'disabled'}>Make a fish bite now</button>
+  <button class="row" data-c="new">Start a new derby</button>
+  <button class="row" data-c="credits">Reset play credits to 100</button>`}
+  <button class="row" data-c="mute">Sound: ${muted?'off':'on'}</button>
+  <button class="row" data-c="lounge">Open the lounge screen view</button>
+  <button class="cta" data-c="close" style="margin-top:6px">Done</button></div></div>`}
+
+ function bind(){
+  root.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{A();S.pick=+b.dataset.pick;render()});
+  const buy=$('buy');if(buy)buy.onclick=()=>{A();if(S.credits<S.pick*PRICE)return;buySheet=1;render()};
+  const cnl=$('cnl');if(cnl)cnl.onclick=()=>{buySheet=0;render()};
+  const bs=$('bs');if(bs)bs.onclick=e=>{if(e.target===bs&&buySheet===1){buySheet=0;render()}};
+  const cfm=$('cfm');if(cfm)cfm.onclick=()=>{buySheet=2;render();setTimeout(()=>{
+   const n=S.pick;S.credits-=n*PRICE;S.lines+=n;const base=S.tickets.length?S.tickets[S.tickets.length-1]+1:ri(40000,59000);for(let i=0;i<n;i++)S.tickets.push(base+i);
+   buySheet=0;toast=`${n} line${n>1?'s':''} cast · good luck!`;toastT=Date.now()+2600;sfx.coin();sfx.splash();buzz(30);
+   if(!nextStrike||nextStrike<Date.now())nextStrike=Date.now()+rnd(5000,9000);pushPresence();save();render();setTimeout(()=>{if(scr==='home')render()},2700)},900)};
+  root.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{S.tab=b.dataset.tab;render()});
+  const ctl=$('ctl');if(ctl)ctl.onclick=()=>{A();sheet=true;render()};
+  const sn=$('snap');if(sn)sn.onclick=()=>{A();openCamera(scr==='landed'?'marlin':'fish')};
+  root.querySelectorAll('[data-shot]').forEach(b=>b.onclick=()=>{A();const c=S.log[+b.dataset.shot];if(!c)return;cur=c;openCamera('fish')});
+  if(scr==='photo')bindPhoto();
+  const go=$('go');if(go)go.onclick=()=>{A();
+   if(scr==='strike'){scr='reel';prog=0;render()}
+   else if(scr==='catch'){scr='home';nextStrike=Date.now()+rnd(9000,16000);render()}
+   else if(scr==='landed'){control('new')}};
+  const rb=$('rb');if(rb){
+   const down=e=>{e.preventDefault();A();holding=true;bump(.1)},up=()=>holding=false;
+   rb.addEventListener('pointerdown',down);rb.addEventListener('pointerup',up);rb.addEventListener('pointerleave',up);rb.addEventListener('pointercancel',up);
+   rb.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();bump(.1)}});
+  }
+  const sh=$('sh');if(sh){sh.onclick=e=>{if(e.target===sh){sheet=false;render()}};sh.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>control(b.dataset.c))}
+ }
+ function bump(d){prog=Math.min(1,prog+d);sfx.tick();buzz(8)}
+ function control(c){
+  if(c==='close'){sheet=false;render();return}
+  if(c==='mute'){muted=!muted;render();return}
+  if(c==='lounge'){location.hash='lounge';return}
+  if(c==='weigh'&&E.phase==='open'){E.endsAt=Date.now();sheet=false}
+  if(c==='min'&&E.phase==='open')E.endsAt+=60000;
+  if(c==='mine')E.realOnly=true;
+  if(c==='fleet')E.realOnly=false;
+  if(c==='strike'){nextStrike=Date.now();sheet=false}
+  if(c==='new'){E=newDerby(E.no+1);E.realOnly=true;S.lines=0;S.tickets=[];S.derbyNo=E.no;scr='home';sheet=false;mrLocal=0;pushPresence({landed:null,mr:null})}
+  if(c==='credits')S.credits=100;
+  save();render();
+ }
+ function fromHost(){ // host derby changed number -> our lines belong to the old derby
+  if(hostState&&hostState.no!==S.derbyNo){S.derbyNo=hostState.no;S.tickets=[];if(scr==='landed'||scr==='watch'||scr==='draw'||scr==='marlin'){S.lines=0;scr='home';render()}else{S.lines=0;render()}pushPresence({landed:null,mr:null})}
+ }
+ let lastLeft='';
+ function tick(){
+  const v=view();
+  const p=$('pot');if(p)p.textContent=money(v.pot);
+  const t=$('timer');if(t){const s=Math.ceil(v.left/1000);const l=v.phase==='open'?`Weigh-in in ${Math.floor(s/60)}:${String(s%60).padStart(2,'0')} · ${v.lines.toLocaleString('en-US')} lines`:'Weigh-in under way';if(l!==lastLeft){t.textContent=l;lastLeft=l}}
+  const cr=$('cred');if(cr)cr.textContent=cash(S.credits);const ck=$('clk');if(ck)ck.textContent=clock();const fl=$('fl');if(fl)fl.textContent=v.lines.toLocaleString('en-US');const od=$('odds');if(od&&S.lines)od.textContent='1 in '+Math.max(1,Math.round(v.lines/S.lines)).toLocaleString('en-US');
+ }
+ function frame(){
+  const now=Date.now(),v=view();
+  // phase transitions
+  if(v.phase!=='open'&&scr!=='marlin'&&scr!=='watch'&&scr!=='landed'&&scr!=='draw'&&!(scr==='photo'&&v.phase==='landed')){scr='draw';sfx.drum();render()}
+  if(v.phase==='reel'&&scr==='draw'){if(isMeWinner(v)){scr='marlin';prog=0;sfx.strike();buzz([200,80,200,80,400])}else scr='watch';render()}
+  if(v.phase==='landed'&&scr!=='landed'&&scr!=='photo'){scr='landed';sfx.fanfare();if(isMeWinner(v))buzz([100,50,100,50,300]);render()}
+  if(v.phase==='open'&&(scr==='landed'||scr==='draw'||scr==='watch'||scr==='marlin')){scr='home';render()}
+  // strikes
+  if(scr==='home'&&!sheet&&!buySheet&&S.lines&&v.phase==='open'&&nextStrike&&now>nextStrike){const si=ri(0,SPECIES.length-1),s=SPECIES[si];cur={i:si,f:s[0],col:s[1],lb:ri(s[2],s[3])};scr='strike';sfx.strike();buzz([150,60,150,60,250]);render()}
+  // reeling
+  if(scr==='reel'||scr==='marlin'){
+   if(holding)prog=Math.min(1,prog+.012),Math.random()<.35&&sfx.tick();
+   prog=Math.min(1,prog+.0012);
+   const y=420-(420-210)*prog;
+   const rl=$('rl'),rf=$('rf'),pb=$('pb'),sp=$('spin');
+   if(rl)rl.setAttribute('y2',y);if(rf)rf.setAttribute('transform',`translate(0 ${y})`);if(pb)pb.style.width=(prog*100)+'%';if(sp)sp.style.transform=`rotate(${prog*1440}deg)`;const ck2=$('crank');if(ck2)ck2.style.transform=`rotate(${prog*2160}deg)`;
+   if(scr==='marlin'){pushPresence({mr:+prog.toFixed(2)});if(!H())E.mr=prog}
+   if(prog>=1){
+    if(scr==='reel'){cur.at=new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});S.log.push(cur);sfx.splash();sfx.catch();buzz(60);scr='catch';pushPresence({c:{f:cur.f,lb:cur.lb,col:cur.col,t:now},rl:null});save();render()}
+    else{pushPresence({landed:v.no,mr:1});if(!H()){E.mr=1}}
+   }else if(scr==='reel')pushPresence({rl:+prog.toFixed(2),rs:cur.i});
+  }
+  if(scr==='watch'){const pb=$('pb'),rf=$('rf'),rl=$('rl');const m=v.mr||0,y=420-(420-210)*m;if(pb)pb.style.width=(m*100)+'%';if(rf)rf.setAttribute('transform',`translate(0 ${y})`);if(rl)rl.setAttribute('y2',y)}
+  if(scr==='draw'){const f=$('flick');if(f&&Math.random()<.5)f.textContent='Cabin '+ri(1000,9999)}
+  requestAnimationFrame(frame);
+ }
+ /* ---------- photo with your catch ---------- */
+ let ph=null, back='catch';
+ const cam=$('cam');
+ function fishImage(kind,i){
+  const defs=kind==='marlin'?`<linearGradient id="gm" x1="0" y1="0" x2="0" y2="1"><stop offset=".25" stop-color="#0f2c5c"/><stop offset=".6" stop-color="#2a6fbf"/><stop offset="1" stop-color="#dfe8ef"/></linearGradient><clipPath id="cm"><path d="${MARLIN}"/></clipPath>`
+   :`<linearGradient id="fg${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${SP[i].top}"/><stop offset=".5" stop-color="${SP[i].mid}"/><stop offset="1" stop-color="${SP[i].bel}"/></linearGradient><clipPath id="fc${i}"><path d="${SP[i].body}"/></clipPath>`;
+  const [vb,w,h,art]=kind==='marlin'?['0 0 562 182',1124,364,marlinArt()]:['-4 -16 208 112',832,448,fishArt(i)];
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" width="${w}" height="${h}"><defs>${defs}</defs>${art}</svg>`;
+  return new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=no;im.src=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'}))});
+ }
+ function openCamera(kind){back=scr;ph={kind,fish:kind==='marlin'?{f:'Legendary blue marlin',lb:812,i:0}:cur,x:.5,y:.6,s:kind==='marlin'?.9:.62,flip:false,img:null,fimg:null,saved:false};cam.value='';cam.click()}
+ cam.addEventListener('change',async()=>{const f=cam.files&&cam.files[0];if(!f||!ph)return;
+  try{const url=URL.createObjectURL(f);ph.img=await new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=no;im.src=url});
+   ph.fimg=await fishImage(ph.kind,ph.fish.i|0);try{await document.fonts.load('700 90px Oswald')}catch(e){}
+   scr='photo';render();sfx.coin()}catch(e){toast='That photo could not be opened. Try another.';toastT=Date.now()+3000;render()}});
+ function compose(c){const W=1080,H=1350,x=c.getContext('2d');c.width=W;c.height=H;
+  const im=ph.img,k=Math.max(W/im.naturalWidth,H/im.naturalHeight),iw=im.naturalWidth*k,ih=im.naturalHeight*k;
+  x.drawImage(im,(W-iw)/2,(H-ih)/2,iw,ih);
+  let g=x.createLinearGradient(0,H*.62,0,H);g.addColorStop(0,'rgba(6,22,36,0)');g.addColorStop(1,'rgba(6,22,36,.92)');x.fillStyle=g;x.fillRect(0,H*.6,W,H*.4);
+  g=x.createLinearGradient(0,0,0,220);g.addColorStop(0,'rgba(6,22,36,.7)');g.addColorStop(1,'rgba(6,22,36,0)');x.fillStyle=g;x.fillRect(0,0,W,220);
+  const fw=ph.s*W,fh=fw*ph.fimg.naturalHeight/ph.fimg.naturalWidth;
+  x.save();x.translate(ph.x*W,ph.y*H);if(ph.flip)x.scale(-1,1);x.shadowColor='rgba(0,0,0,.45)';x.shadowBlur=30;x.shadowOffsetY=12;x.drawImage(ph.fimg,-fw/2,-fh/2,fw,fh);x.restore();
+  x.strokeStyle='#E0A83A';x.lineWidth=14;x.strokeRect(22,22,W-44,H-44);
+  x.fillStyle='#F4EFE6';x.font='600 46px Oswald, Arial, sans-serif';x.textBaseline='alphabetic';x.fillText('DEEP SEA DERBY',64,108);
+  x.fillStyle='#E0A83A';x.font='700 30px "Public Sans", Arial, sans-serif';x.fillText('FLEETWIDE 50/50',66,150);
+  x.fillStyle='#F4EFE6';x.font='700 92px Oswald, Arial, sans-serif';let t=ph.fish.f;while(x.measureText(t).width>W-128&&t.length>3)t=t.slice(0,-2)+'…';x.fillText(t,64,H-186);
+  x.fillStyle='#E0A83A';x.font='700 70px Oswald, Arial, sans-serif';x.fillText(ph.fish.lb+' lb',64,H-104);
+  x.fillStyle='#BFD3DF';x.font='600 34px "Public Sans", Arial, sans-serif';x.textAlign='right';
+  x.fillText('Cabin '+S.cabin,W-64,H-148);x.fillText(new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}),W-64,H-106);x.textAlign='left';
+ }
+ function photoHtml(){return `<div class="full" style="background:var(--navy);overflow-y:auto">
+  <div class="ttl" style="padding-top:18px"><p class="k">Your catch</p><p class="o" style="font-size:26px">Drag the ${ph.kind==='marlin'?'marlin':'fish'} where you want it</p></div>
+  <div style="position:relative;width:calc(100% - 40px);max-width:360px;margin:12px auto 0;flex:none">
+   <canvas id="pc" style="display:block;width:100%;aspect-ratio:4/5;border-radius:12px;touch-action:none;cursor:grab"></canvas>
+   <img id="pimg" alt="Your photo with your catch" style="display:none;width:100%;border-radius:12px">
+  </div>
+  <div style="width:calc(100% - 40px);max-width:360px;margin:12px auto 0;display:flex;flex-direction:column;gap:10px;flex:none;padding-bottom:20px">
+   <label style="display:flex;align-items:center;gap:12px;font-size:14px;color:var(--mist)">Size<input id="psz" type="range" min="25" max="120" value="${Math.round(ph.s*100)}" style="flex:1;accent-color:#E0A83A;height:32px"></label>
+   <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><button class="ghost" id="pflip" style="height:46px;font-size:17px">Flip</button><button class="ghost" id="pretake" style="height:46px;font-size:17px">Retake</button></div>
+   <button class="cta" id="psave">Save or share photo</button>
+   <div id="psendbox" hidden><button class="ghost" id="psend" style="width:100%">Send to the lounge screen</button>
+    <div id="pconf" hidden style="background:var(--card);border:1px solid var(--edge);border-radius:14px;padding:12px;margin-top:8px;text-align:center"><p class="sub" style="margin-bottom:10px">Your photo will show on the lounge screen for everyone in the room.</p><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="ghost" id="pno" style="height:44px;font-size:16px">Cancel</button><button class="cta" id="pyes" style="height:44px;font-size:17px">Send it</button></div></div></div>
+   <p class="sub" id="pmsg" style="text-align:center;min-height:20px"></p>
+   <button class="lnk" id="pdone">Back to the derby</button>
+   <p class="fine" id="pfine">Your photo stays on your phone unless you send it to the lounge screen.</p></div></div>`}
+ async function lightSend(){const b=$('psendbox');if(b&&room&&ph&&!ph.sent)b.hidden=false}
+ function bindPhoto(){
+  const c=$('pc');if(!c)return;compose(c);lightSend();
+  const ps=$('psend');if(ps){ps.onclick=()=>{$('pconf').hidden=false;ps.hidden=true};$('pno').onclick=()=>{$('pconf').hidden=true;ps.hidden=false};
+   $('pyes').onclick=()=>{const y=$('pyes'),msg=$('pmsg');y.disabled=true;y.textContent='Sending…';
+    c.toBlob(async b=>{try{if(!b)throw 0;const res=await fetch('/photo',{method:'POST',headers:{'content-type':'image/jpeg','x-access-code':store.get('dsd.code')},body:b});if(!res.ok)throw {code:res.status===413?'big':'x'};const up=await res.json();ph.sent=true;
+      await room.presence({photo:{id:up.id,f:String(ph.fish.f).slice(0,40),lb:+ph.fish.lb||0,t:Date.now()}});
+      $('psendbox').hidden=true;msg.textContent='Sent! Look for it on the lounge screen.';sfx.catch();buzz(40)}
+     catch(e){y.disabled=false;y.textContent='Send it';msg.textContent=e&&e.code==='big'?'That photo is too large to send.':'Could not send the photo. Try again.'}},'image/jpeg',.85)}}
+  const pos=e=>{const b=c.getBoundingClientRect();return[(e.clientX-b.left)/b.width,(e.clientY-b.top)/b.height]};
+  let drag=null;
+  c.addEventListener('pointerdown',e=>{const[px,py]=pos(e);drag=[px-ph.x,py-ph.y];c.setPointerCapture(e.pointerId);c.style.cursor='grabbing'});
+  c.addEventListener('pointermove',e=>{if(!drag)return;const[px,py]=pos(e);ph.x=Math.min(1,Math.max(0,px-drag[0]));ph.y=Math.min(1,Math.max(0,py-drag[1]));compose(c)});
+  const end=()=>{drag=null;c.style.cursor='grab'};c.addEventListener('pointerup',end);c.addEventListener('pointercancel',end);
+  $('psz').oninput=e=>{ph.s=e.target.value/100;compose(c)};
+  $('pflip').onclick=()=>{ph.flip=!ph.flip;compose(c)};
+  $('pretake').onclick=()=>{cam.value='';cam.click()};
+  $('pdone').onclick=()=>{scr=back==='landed'?'landed':back==='home'?'home':'catch';ph=null;render()};
+  // keep a ready-made file so Share can open within the tap
+  let bt=null;const prep=()=>{clearTimeout(bt);ph.blob=null;bt=setTimeout(()=>c.toBlob(b=>{if(ph)ph.blob=b},'image/jpeg',.9),250)};
+  prep();c.addEventListener('pointerup',prep);$('psz').addEventListener('change',prep);$('pflip').addEventListener('click',prep);
+  $('psave').onclick=()=>{const msg=$('pmsg'),b=ph.blob;if(!b){msg.textContent='One moment…';prep();return}
+   const name='deep-sea-derby-'+ph.fish.f.toLowerCase().replace(/[^a-z]+/g,'-')+'.jpg';
+   const show=()=>{const im=$('pimg');im.src=URL.createObjectURL(b);im.style.display='block';c.style.display='none'};
+   let file=null;try{file=new File([b],name,{type:'image/jpeg'})}catch(e){}
+   if(file&&navigator.canShare&&navigator.canShare({files:[file]})){
+    navigator.share({files:[file],title:'Deep Sea Derby'}).then(()=>{msg.textContent='Shared.';sfx.catch()}).catch(e=>{if(e&&e.name==='AbortError')return;show();msg.textContent='Press and hold the photo to save it.'});return}
+   const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();a.remove();
+   show();msg.textContent='Saved to your downloads. You can also press and hold the photo to save it.';sfx.catch()};
+ }
+ function start(data){
+  if(data&&data.S)Object.assign(S,data.S);
+  E.no=S.derbyNo;
+  root.hidden=false;render();
+  setInterval(()=>{if(!H())engineTick(E,S.lines?[{cabin:S.cabin,lines:S.lines,local:true}]:[]);tick()},1000);
+  requestAnimationFrame(frame);
+ }
+ return{start,fromHost,pushPresence};
+})();
+
+/* ===================== LOUNGE ===================== */
+const lounge=(()=>{
+ let E=newDerby(1), panel=false, lastPhase='open', wall=[], spot=null, SV=null, SVat=0, seenWall=new Set(), first=true, hostMsg='';
+ const online=()=>SV&&Date.now()-SVat<5000;
+ const st=$('stage');
+ function fit(){const s=Math.min(innerWidth/1600,innerHeight/900);st.style.transform=`translate(-50%,-50%) scale(${s})`}
+ function fromServer(m){SV=m;SVat=Date.now();
+  Object.assign(E,{no:m.no,phase:m.phase,winner:m.winner,mr:m.mr,drawFrom:m.drawFrom,realOnly:m.realOnly,feed:m.feed||[]});
+  const w=Array.isArray(m.wall)?m.wall:[];
+  for(const x of w.slice().reverse()){if(!seenWall.has(x.id)){seenWall.add(x.id);if(!first){spot={w:x,until:Date.now()+8000};sfx.catch()}}}
+  first=false;wall=w;if(spot&&!w.some(x=>x.id===spot.w.id))spot=null;drawWall();
+  if(panel)paneSoft();qr();}
+ const entries=()=>online()?(SV.phones||[]).map(p=>({c:p.cabin,you:1,rl:p.rl,rs:p.rs})):[];
+ function stateMsg(){if(online())return{pot:SV.pot,lines:SV.lines,left:Math.max(0,SV.left-(Date.now()-SVat))};return{pot:potOf(E,0),lines:E.sim,left:Math.max(0,E.endsAt-Date.now())}}
+ const isHost=()=>!online()||SV.host;
+ function shell(){
+  st.innerHTML=`<svg id="ocean" width="1600" height="900" viewBox="0 0 1600 900" style="position:absolute;inset:0" aria-hidden="true"></svg>
+  <div class="lt"><div><p class="o" style="font-size:56px;letter-spacing:.03em">DEEP SEA DERBY</p><p class="k" style="font-size:20px;margin-top:6px">Fleetwide 50/50 · Demo</p></div>
+  <div class="lpot"><p class="k" style="font-size:18px">Fleet pot</p><p class="o" id="lpot">$0</p></div>
+  <div style="text-align:right"><p class="o" style="font-size:44px" id="lclock">Weigh-in</p><p style="font-size:22px;color:var(--mist);margin-top:8px" id="llines"></p><p style="font-size:18px;color:var(--gold);margin-top:6px" id="lphones"></p></div></div>
+  <div id="qrbox" style="position:absolute;left:40px;top:514px;width:220px;background:#F4EFE6;color:#0E2233;border-radius:14px;padding:14px;text-align:center;display:none;box-shadow:0 10px 30px #0008"><p class="o" style="font-size:24px">Scan to join</p><div id="qr" style="width:180px;height:180px;margin:8px auto 4px"></div><p id="qrcode" style="font-weight:700;font-size:18px"></p></div>
+  <div class="feed"><p class="o" style="color:var(--gold);font-size:26px;flex:none">LATEST CATCHES</p><div id="lfeed" style="display:flex;gap:40px"></div></div>
+  <div id="wall" style="position:absolute;right:40px;top:244px;width:360px;display:none"></div>
+  <div id="spot"></div>
+  <div id="ov"></div>
+  <div class="lp"><div id="pane"></div><button id="pbtn" aria-label="Presenter controls" aria-expanded="${panel}">⚙</button></div>`;
+  $('pbtn').onclick=()=>{A();panel=!panel;paneR()};
+  paneR();
+ }
+ let qrDone='';
+ function qr(){const box=$('qrbox');if(!box)return;const url=location.origin+'/';
+  box.style.display=online()?'block':'none';
+  $('qrcode').textContent=SV&&SV.joinCode?'Code: '+SV.joinCode:url.replace(/^https?:\/\//,'').replace(/\/$/,'');
+  if(qrDone===url||!window.QRCode)return;qrDone=url;$('qr').innerHTML='';
+  try{new QRCode($('qr'),{text:url,width:180,height:180,colorDark:'#0E2233',colorLight:'#F4EFE6',correctLevel:QRCode.CorrectLevel.M})}catch(e){}}
+ function paneSoft(){const p=$('pane');if(!p||!panel)return;const s=p.querySelector('[data-c=mine]'),f=p.querySelector('[data-c=fleet]');if(s){s.setAttribute('aria-pressed',E.realOnly);f.setAttribute('aria-pressed',!E.realOnly)}}
+ function cmd(c,arg){
+  if(online()){wsSend({t:'host',cmd:c,arg});return}
+  if(c==='weigh'&&E.phase==='open')E.endsAt=Date.now();
+  if(c==='min'&&E.phase==='open')E.endsAt+=60000;
+  if(c==='realOnly')E.realOnly=!!arg;
+  if(c==='land'&&E.phase==='reel')E.mr=1;
+  if(c==='new'){const r=E.realOnly;E=newDerby(E.no+1);E.realOnly=r;lastPhase='open'}
+  if(c==='hide')wall=wall.filter(w=>w.id!==arg);
+  if(c==='clear')wall=[];
+ }
+ function paneR(){
+  const p=$('pane');
+  if(panel&&!isHost()){p.innerHTML=`<div class="pane"><p class="o" style="font-size:22px">Presenter</p><p class="sub">Enter the host code to run the derby from this screen.</p>
+   <form id="hf" style="display:flex;gap:8px"><input id="hc" type="password" autocomplete="off" aria-label="Host code" style="flex:1;height:46px;border-radius:10px;border:1px solid var(--edge);background:var(--card);color:var(--sand);padding:0 12px;font-size:18px"><button class="row" style="padding:0 16px">Unlock</button></form><p class="sub" style="color:#ff9b8a">${esc(hostMsg)}</p></div>`;
+   $('hf').onsubmit=e=>{e.preventDefault();store.set('dsd.host',$('hc').value.trim());hostMsg='';reconnect();setTimeout(()=>{if(!isHost()){hostMsg='That code didn’t work.';paneR()}else paneR()},2500)};
+   $('pbtn').setAttribute('aria-expanded',panel);drawWall();return}
+  p.innerHTML=panel?`<div class="pane"><p class="o" style="font-size:22px">Presenter</p>
+  <p class="sub">${online()?'Live: phones that open the link join this derby.':'Not connected to the server: this screen runs on its own.'}</p>
+  <button class="row" data-c="weigh">Start the weigh-in now</button><button class="row" data-c="min">Add 1 minute</button>
+  <p class="sub">Who can be drawn</p><div class="seg"><button data-c="mine" aria-pressed="${E.realOnly}">Phones here</button><button data-c="fleet" aria-pressed="${!E.realOnly}">Whole fleet</button></div>
+  <button class="row" data-c="land">Land the marlin now</button><button class="row" data-c="new">Start a new derby</button>
+  <button class="row" data-c="clear">Clear the photo wall</button><p class="sub" style="font-size:13px">Tap × on a photo to hide it.</p>
+  <button class="row" data-c="mute">Sound: ${muted?'off':'on'}</button><button class="row" data-c="phone">Open the phone view</button></div>`:'';
+  p.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const c=b.dataset.c;A();
+   if(c==='mine')cmd('realOnly',true);else if(c==='fleet')cmd('realOnly',false);
+   else if(c==='mute')muted=!muted;
+   else if(c==='phone'){location.hash='';return}
+   else cmd(c);
+   if(c==='new')lastPhase='open';
+   paneR()});
+  $('pbtn').setAttribute('aria-expanded',panel);drawWall();
+ }
+ function drawWall(){const el=$('wall');if(!el)return;const list=wall.slice(0,4);
+  el.style.display=list.length?'block':'none';
+  el.innerHTML=list.length?`<p class="o" style="font-size:28px;color:var(--gold);margin-bottom:8px">CATCH OF THE DAY</p><div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">${list.map((w,i)=>`<figure style="margin:0;background:#F4EFE6;padding:6px 6px 8px;border-radius:6px;transform:rotate(${[-2,1.5,1,-1.5][i]}deg);box-shadow:0 10px 30px #0009;position:relative"><img src="/photo/${esc(w.id)}" alt="" style="display:block;width:100%;aspect-ratio:4/5;object-fit:cover;background:#16324A" onerror="this.style.visibility='hidden'"><figcaption style="color:#0E2233;font-size:15px;font-weight:700;margin-top:4px;white-space:nowrap;overflow:hidden">Cabin ${esc(w.cabin)} · ${esc(w.lb)} lb</figcaption>${panel&&isHost()?`<button data-hide="${esc(w.id)}" aria-label="Hide this photo" style="position:absolute;top:-10px;right:-10px;width:36px;height:36px;border-radius:18px;background:#C8102E;color:#fff;font-weight:700">×</button>`:''}</figure>`).join('')}</div>`:'';
+  el.querySelectorAll('[data-hide]').forEach(b=>b.onclick=()=>{cmd('hide',b.dataset.hide);if(spot&&spot.w.id===b.dataset.hide)spot=null})}
+ function drawSpot(){const el=$('spot');if(!el)return;const on=spot&&Date.now()<spot.until&&E.phase==='open';
+  if(!on){if(el.innerHTML)el.innerHTML='';return}
+  if(el.dataset.id===spot.w.id&&el.innerHTML)return;el.dataset.id=spot.w.id;
+  el.innerHTML=`<div class="ov" style="background:#061624e6"><p class="k" style="font-size:26px">Catch of the day</p><figure style="margin:0;background:#F4EFE6;padding:14px 14px 18px;border-radius:8px;transform:rotate(-1.5deg);box-shadow:0 20px 60px #000;animation:pop .6s ease-out both"><img src="/photo/${esc(spot.w.id)}" alt="" style="display:block;width:448px;height:560px;margin:0 auto;object-fit:cover;background:#16324A"><figcaption class="o" style="color:#0E2233;font-size:34px;margin-top:10px;text-align:center">Cabin ${esc(spot.w.cabin)} · ${esc(spot.w.f)}, ${esc(spot.w.lb)} lb</figcaption></figure></div>`}
+ function ocean(t){
+  const real=entries(), sims=[5120,8033,2241,6107,3398,9214,4471].slice(0,Math.max(0,7-real.length));
+  const all=[...real,...sims.map(c=>({c}))].slice(0,7);
+  const n=all.length, x0=online()?330:140, span=(wall.length?1120:1460)-x0;
+  let s=`<defs><linearGradient id="lw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14608A"/><stop offset="1" stop-color="#061624"/></linearGradient></defs><rect width="1600" height="900" fill="#0b1f33"/><rect y="230" width="1600" height="670" fill="url(#lw)"/>`;
+  for(let i=0;i<5;i++)s+=`<path d="M${150+i*330} 240 L${90+i*330} 810 L${180+i*330} 810 L${230+i*330} 240Z" fill="#F4EFE6" opacity=".04"/>`;
+  s+=`<path d="M0 232 ${[...Array(17)].map((_,i)=>`Q${i*100+50} ${232+8*Math.sin(t/700+i)} ${i*100+100} 232`).join(' ')} L1600 250 L0 250Z" fill="#1B78A8"/>`;
+  all.forEach((l,i)=>{const x=x0+i*(span/Math.max(1,n-1||1)),depth=420+((i*97)%260),bob=4*Math.sin(t/600+i);
+   const reel=typeof l.rl==='number'?l.rl:null, fy=reel!==null?depth-(depth-260)*reel:depth+10, fx=x+(reel!==null?0:28*Math.sin(t/900+i*2)), sp=typeof l.rs==='number'?l.rs:(i*5+2)%6;
+   s+=`<line x1="${x}" y1="${230+bob}" x2="${x}" y2="${reel!==null?fy:depth}" stroke="#e8e2d4" stroke-width="2" opacity=".85"/>${bobber(x,230+bob,1.6)}`;
+   s+=reel!==null?`<g transform="translate(${x} ${fy}) rotate(90) translate(0 -28) scale(.7)">${fishArt(sp)}</g>`:`${hookArt(x,depth,1.4)}<g transform="translate(${fx+30} ${depth-18}) scale(.55)">${fishArt(sp)}</g>`;
+   const w=l.you?190:140;s+=`<rect x="${x-w/2}" y="${depth+(reel!==null?-depth+fy+60:36)}" width="${w}" height="40" rx="20" fill="${l.you?'#E0A83A':'#0E2233'}"/><text x="${x}" y="${depth+(reel!==null?-depth+fy+60:36)+27}" text-anchor="middle" font-family="Public Sans,Arial" font-weight="600" font-size="20" fill="${l.you?'#0E2233':'#F4EFE6'}">${l.you?'Phone · ':''}Cabin ${esc(l.c)}</text>`;
+  });
+  $('ocean').innerHTML=s;
+ }
+ function overlay(t){
+  const o=$('ov'),v=stateMsg();
+  if(E.phase==='open'){if(o.innerHTML)o.innerHTML='';return}
+  if(E.phase==='draw'){o.innerHTML=`<div class="ov"><p class="k" style="font-size:24px">Tonight’s weigh-in</p><p class="o h">The draw is on</p><p style="font-size:26px;color:var(--mist)">Drawing one line from ${(E.drawFrom||0).toLocaleString('en-US')}</p><p class="o" style="font-size:80px;color:var(--gold)">Cabin ${ri(1000,9999)}</p></div>`;return}
+  const y=E.phase==='landed'?0:(1-E.mr);
+  o.innerHTML=`<div class="ov" style="justify-content:flex-start;padding-top:60px"><p class="k" style="font-size:24px">${E.phase==='landed'?'Tonight’s weigh-in':'Line drawn · reeling up'}</p><p class="o h">${E.phase==='landed'?'LEGENDARY BLUE MARLIN':'Cabin '+esc(E.winner.cabin)+' has the marlin!'}</p>
+  <svg width="1000" height="300" viewBox="0 0 700 220" aria-hidden="true" style="transform:translateY(${y*220}px)"><g style="${E.phase==='landed'?'':'animation:thrash .6s ease-in-out infinite;transform-origin:350px 110px'}"><g transform="translate(70 10)">${marlinArt()}</g></g></svg>
+  ${E.phase==='landed'?`<div style="display:flex;gap:24px;margin-top:10px"><div class="chip"><p class="k">Landed by</p><p class="o">Cabin ${esc(E.winner.cabin)}</p></div><div class="chip g"><p class="k" style="color:var(--navy)">Wins the 50/50 pot</p><p class="o">${money(v.pot)}</p></div><div class="chip"><p class="k">Weighed in at</p><p class="o">812 lb</p></div></div>`:`<div style="width:700px" class="bar"><i style="width:${E.mr*100}%"></i></div><p style="font-size:22px;color:var(--mist)">${E.winner.peer?'Reeling on their phone right now':'Reeling it up'}</p>`}</div>`;
+ }
+ let last=0;
+ function loop(t){
+  ocean(t);
+  if(t-last>250){last=t;overlay(t);drawSpot();qr();
+   const v=stateMsg();$('lpot').textContent=money(v.pot);const s=Math.ceil(v.left/1000);
+   $('lclock').textContent=E.phase==='open'?`Weigh-in in ${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`:'Weigh-in now';
+   $('llines').textContent=v.lines.toLocaleString('en-US')+' lines in the water';
+   const pc=online()?SV.phoneCount:0;$('lphones').textContent=online()?`${pc} phone${pc===1?'':'s'} fishing here`:'';
+   $('lfeed').innerHTML=E.feed.slice(0,3).map(f=>`<span${f.you?' style="color:var(--gold)"':''}>Cabin ${esc(f.c)} · ${esc(f.f)}, ${esc(f.lb)} lb</span>`).join('')+(E.phase==='open'?'<span style="color:var(--mist)">Something big is down deep…</span>':'');
+   if(E.phase!==lastPhase){if(E.phase==='draw')sfx.drum();if(E.phase==='reel')sfx.strike();if(E.phase==='landed')sfx.fanfare();lastPhase=E.phase}
+  }
+  requestAnimationFrame(loop);
+ }
+ function start(){
+  $('lounge').hidden=false;shell();fit();addEventListener('resize',fit);
+  setInterval(()=>{if(!online())engineTick(E,[])},1000);
+  requestAnimationFrame(loop);
+ }
+ return{start,fromServer,repaint:paneR};
+})();
+
+/* ---------- boot ---------- */
+const view=location.hash==='#lounge'?'lounge':'phone';
+if(view==='phone'&&innerWidth>600&&innerHeight>700)document.body.classList.add('framed');
+addEventListener('hashchange',()=>location.reload());
+if(view==='lounge')lounge.start();
+else{let d={};try{d=JSON.parse(store.get('dsd.state')||'{}')}catch(e){}phone.start(d)}
+connectRoom(view);
+}
+</script>
+</body>
+</html>

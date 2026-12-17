@@ -1,0 +1,14 @@
+{
+  "name": "deep-sea-derby",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Deep Sea Derby - LakeBums Interactive demo of a fleetwide 50/50 fishing game for cruise ship casinos.",
+  "license": "UNLICENSED",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "start": "node dist/server.js"
+  },
+  "dependencies": { "ws": "^8.18.0" },
+  "devDependencies": { "esbuild": "^0.25.0" }
+}
